@@ -1,0 +1,35 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const posts = (await getCollection("writing", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 4);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <p class="eyebrow">Personal site</p>
+    <h1>Deyun Ma</h1>
+    <p class="lede">I write about software, product systems, and the work behind building useful tools.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <h2>Latest writing</h2>
+      <a href="/writing/">View all</a>
+    </div>
+    <div class="post-list">
+      {posts.map((post) => (
+        <article class="post-item">
+          <time datetime={post.data.pubDate.toISOString()}>
+            {post.data.pubDate.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}
+          </time>
+          <h3><a href={`/writing/${post.id}/`}>{post.data.title}</a></h3>
+          <p>{post.data.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
