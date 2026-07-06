@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import SiteLogo from "../components/SiteLogo.astro";
 
 interface Props {
   title?: string;
@@ -10,7 +11,7 @@ interface Props {
 const siteName = "Deyun Ma";
 const {
   title,
-  description = "Notes, projects, and systems thinking from Deyun Ma.",
+  description = "Deyun Ma 的个人技术站，记录编程知识、开源项目和云上设施实践。",
   image = "/og-card.svg"
 } = Astro.props;
 const pageTitle = title ? `${title} | ${siteName}` : siteName;
@@ -20,7 +21,7 @@ const analyticsToken = import.meta.env.PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,20 +47,61 @@ const analyticsToken = import.meta.env.PUBLIC_CLOUDFLARE_ANALYTICS_TOKEN;
       ></script>
     )}
   </head>
-  <body>
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="Deyun Ma home">DM</a>
-      <nav aria-label="Primary navigation">
-        <a href="/writing/">Writing</a>
-        <a href="/rss.xml">RSS</a>
+  <body class="min-h-screen bg-paper text-ink antialiased">
+    <header class="border-b border-line bg-white/75 backdrop-blur">
+      <div class="mx-auto flex w-full max-w-7xl items-center justify-between gap-6 px-4 py-5">
+        <SiteLogo />
+        <nav class="hidden items-center gap-8 text-sm font-bold text-ink md:flex" aria-label="Primary navigation">
+          <a class="hover:text-accent-strong" href="/#programming">编程知识</a>
+          <a class="hover:text-accent-strong" href="/#open-source">开源项目</a>
+          <a class="hover:text-accent-strong" href="/#cloud-infra">云上设施</a>
+          <a class="hover:text-accent-strong" href="/#community">社群</a>
+        </nav>
+        <a class="hidden rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white no-underline hover:bg-accent-strong sm:inline-flex" href="/#community">加入学习社群</a>
+      </div>
+      <nav class="mx-auto flex w-full max-w-7xl gap-5 overflow-x-auto px-4 pb-4 text-sm font-bold text-ink md:hidden" aria-label="Mobile navigation">
+        <a href="/#programming">编程知识</a>
+        <a href="/#open-source">开源项目</a>
+        <a href="/#cloud-infra">云上设施</a>
+        <a href="/#community">社群</a>
       </nav>
     </header>
-    <main>
+    <main class="mx-auto w-full max-w-7xl px-4">
       <slot />
     </main>
-    <footer class="site-footer">
-      <p>&copy; {new Date().getFullYear()} Deyun Ma.</p>
+    <footer class="border-t border-line bg-white/60">
+      <div class="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 text-sm text-muted md:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr]">
+        <div>
+          <SiteLogo />
+          <p class="mt-4 max-w-xs">记录学习、实践项目、分享思考。从零开始，一步一步做出真实项目。</p>
+        </div>
+        <div>
+          <h2 class="font-black text-ink">编程知识</h2>
+          <div class="mt-3 grid gap-2">
+            <a href="/writing/">基础入门</a>
+            <a href="/writing/">前端开发</a>
+            <a href="/writing/">后端开发</a>
+          </div>
+        </div>
+        <div>
+          <h2 class="font-black text-ink">实践</h2>
+          <div class="mt-3 grid gap-2">
+            <a href="/#open-source">开源项目</a>
+            <a href="/#cloud-infra">云上设施</a>
+            <a href="/rss.xml">RSS</a>
+          </div>
+        </div>
+        <div>
+          <h2 class="font-black text-ink">关于</h2>
+          <div class="mt-3 grid gap-2">
+            <a href="/#community">学习社群</a>
+            <a href="/writing/">全部文章</a>
+          </div>
+        </div>
+      </div>
+      <div class="mx-auto w-full max-w-7xl border-t border-line px-4 py-5 text-xs text-muted">
+        <p>&copy; {new Date().getFullYear()} Deyun Ma. 保留所有权利。</p>
+      </div>
     </footer>
   </body>
 </html>
-

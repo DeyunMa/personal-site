@@ -1,0 +1,73 @@
+---
+import {
+  Activity,
+  BookOpen,
+  Boxes,
+  CircleCheck,
+  Circle,
+  Cloud,
+  Code,
+  Database,
+  FileText,
+  GitFork,
+  GraduationCap,
+  Handshake,
+  Laptop,
+  LayoutPanelTop,
+  ListChecks,
+  Map,
+  Monitor,
+  Rocket,
+  Route,
+  Server,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  Zap
+} from "@lucide/astro";
+
+interface Props {
+  name: string;
+  class?: string;
+  size?: number;
+  strokeWidth?: number;
+}
+
+const {
+  name,
+  class: className = "",
+  size = 20,
+  strokeWidth = 2.2
+} = Astro.props;
+
+const icons = {
+  activity: Activity,
+  book: BookOpen,
+  "book-open": BookOpen,
+  boxes: Boxes,
+  check: CircleCheck,
+  cloud: Cloud,
+  code: Code,
+  database: Database,
+  file: FileText,
+  git: GitFork,
+  graduation: GraduationCap,
+  handshake: Handshake,
+  laptop: Laptop,
+  layout: LayoutPanelTop,
+  list: ListChecks,
+  map: Map,
+  monitor: Monitor,
+  rocket: Rocket,
+  route: Route,
+  server: Server,
+  shield: ShieldCheck,
+  sparkles: Sparkles,
+  users: Users,
+  zap: Zap
+};
+
+const Icon = icons[name as keyof typeof icons] ?? Circle;
+---
+
+<Icon class={className} size={size} stroke-width={strokeWidth} aria-hidden="true" />

@@ -6,7 +6,8 @@ Static personal site for Deyun Ma.
 
 - Astro + TypeScript
 - Markdown / MDX via Astro Content Collections
-- Plain CSS
+- Tailwind CSS
+- Lucide icons
 - `@astrojs/sitemap`
 - `@astrojs/rss`
 - Cloudflare Web Analytics
@@ -31,3 +32,8 @@ npm run build
 
 No backend is included in the first version.
 
+## Content
+
+- Homepage content: `src/content/homepage/main.mdx`
+- Articles: `src/content/writing/*.mdx`
+- Technical decisions: `docs/tech-decisions.md`

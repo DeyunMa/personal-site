@@ -7,21 +7,21 @@ const posts = (await getCollection("writing", ({ data }) => !data.draft))
 ---
 
 <BaseLayout title="Writing" description="Writing by Deyun Ma.">
-  <section class="page-heading">
-    <h1>Writing</h1>
-    <p>Notes and essays, published as Markdown or MDX.</p>
+  <section class="border-b border-line py-14 sm:py-20">
+    <p class="mb-3 text-sm font-bold uppercase text-accent">Writing</p>
+    <h1 class="text-5xl font-black leading-none sm:text-7xl">写作</h1>
+    <p class="mt-5 max-w-2xl text-xl leading-8 text-muted">用 Markdown / MDX 记录编程知识、开源项目和云上设施实践。</p>
   </section>
 
-  <div class="post-list">
+  <div class="grid gap-5 py-12">
     {posts.map((post) => (
-      <article class="post-item">
-        <time datetime={post.data.pubDate.toISOString()}>
+      <article class="border-t border-line pt-6">
+        <time class="text-sm text-muted" datetime={post.data.pubDate.toISOString()}>
           {post.data.pubDate.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}
         </time>
-        <h2><a href={`/writing/${post.id}/`}>{post.data.title}</a></h2>
-        <p>{post.data.description}</p>
+        <h2 class="mt-2 text-3xl font-black"><a class="hover:text-accent-strong" href={`/writing/${post.id}/`}>{post.data.title}</a></h2>
+        <p class="mt-2 max-w-2xl text-muted">{post.data.description}</p>
       </article>
     ))}
   </div>
 </BaseLayout>
-

@@ -1,35 +1,250 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
+import Icon from "../components/Icon.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
+const homepage = await getEntry("homepage", "main");
+
+if (!homepage) {
+  throw new Error("Missing homepage content: src/content/homepage/main.mdx");
+}
+
 const posts = (await getCollection("writing", ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 4);
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const { hero, learningMap, communityStrip, learningPath, projects, cloud, community } = homepage.data;
+const updates = posts.slice(0, 4);
+const [headlinePrefix, headlineSuffix = ""] = hero.headline.split(hero.highlight);
+
+const tones = {
+  teal: {
+    border: "border-accent/50 hover:border-accent",
+    bg: "bg-accent",
+    soft: "bg-mint text-accent-strong",
+    text: "text-accent"
+  },
+  amber: {
+    border: "border-amber-note/60 hover:border-amber-note",
+    bg: "bg-amber-note",
+    soft: "bg-amber-soft text-amber-deep",
+    text: "text-amber-deep"
+  },
+  blue: {
+    border: "border-blue-note/60 hover:border-blue-note",
+    bg: "bg-blue-note",
+    soft: "bg-blue-soft text-blue-deep",
+    text: "text-blue-deep"
+  }
+} as const;
+
+const pillars = learningMap.pillars.map((pillar) => ({ ...pillar, tone: tones[pillar.color] }));
+const rows = learningPath.rows.map((row) => ({ ...row, tone: tones[row.color] }));
+const projectCards = projects.cards.map((project) => ({ ...project, tone: tones[project.color] }));
 ---
 
 <BaseLayout>
-  <section class="hero">
-    <p class="eyebrow">Personal site</p>
-    <h1>Deyun Ma</h1>
-    <p class="lede">I write about software, product systems, and the work behind building useful tools.</p>
+  <section class="min-h-[calc(100vh-82px)] border-b border-line py-12 lg:py-20">
+    <div class="grid items-center gap-12 lg:grid-cols-[0.78fr_1.22fr]">
+      <div>
+        {hero.eyebrow && <p class="mb-5 text-sm font-black text-accent">👋 {hero.eyebrow}</p>}
+        <h1 class="max-w-xl text-6xl font-black leading-none tracking-tight sm:text-7xl lg:text-8xl">{hero.title}</h1>
+        <div class="mt-7 h-1.5 w-16 rounded-full bg-accent"></div>
+        <p class="mt-8 text-4xl font-black leading-tight tracking-tight sm:text-5xl">
+          {headlinePrefix}<span class="text-accent">{hero.highlight}</span>{headlineSuffix}
+        </p>
+        <p class="mt-6 max-w-xl text-lg leading-8 text-muted">{hero.description}</p>
+
+        <div class="mt-8 grid gap-4 text-sm text-muted sm:grid-cols-3">
+          {hero.features.map((feature) => (
+            <div class="flex items-start gap-3">
+              <Icon name={feature.icon} class="mt-0.5 text-accent" size={20} />
+              <div>
+                <p class="font-black text-ink">{feature.title}</p>
+                <p>{feature.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a class="rounded-lg bg-accent px-6 py-3 text-sm font-bold text-white no-underline shadow-sm hover:bg-accent-strong" href={hero.primaryCta.href}>{hero.primaryCta.label} →</a>
+          <a class="rounded-lg border border-line bg-white px-6 py-3 text-sm font-bold text-ink no-underline hover:border-accent hover:text-accent-strong" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
+        </div>
+      </div>
+
+      <div id="learning-path" class="rounded-lg border border-line bg-white/90 p-6 shadow-sm sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <Icon name="map" class="text-accent" size={32} />
+            <div>
+              <h2 class="text-2xl font-black">{learningMap.title}</h2>
+              <p class="mt-1 text-sm text-muted">{learningMap.description}</p>
+            </div>
+          </div>
+          <a class="text-sm font-bold text-accent hover:text-accent-strong" href={learningMap.link.href}>{learningMap.link.label} →</a>
+        </div>
+
+        <div class="mt-10 grid gap-5 lg:grid-cols-3">
+          {pillars.map((pillar) => (
+            <a id={pillar.title === "编程知识" ? "programming" : pillar.title === "开源项目" ? "open-source" : "cloud-infra"} class={`relative rounded-lg border bg-white p-6 no-underline shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${pillar.tone.border}`} href={pillar.href}>
+              <div class={`grid size-14 place-items-center rounded-lg text-white shadow-sm ${pillar.tone.bg}`}>
+                <Icon name={pillar.icon} size={28} />
+              </div>
+              <h3 class={`mt-5 text-3xl font-black ${pillar.tone.text}`}>{pillar.title}</h3>
+              <p class="mt-4 min-h-20 text-sm leading-6 text-muted">{pillar.description}</p>
+              <div class="mt-5 flex flex-wrap gap-2">
+                {pillar.topics.map((topic) => <span class={`rounded-md px-2.5 py-1 text-xs font-bold ${pillar.tone.soft}`}>{topic}</span>)}
+              </div>
+              <p class={`mt-6 text-sm font-black ${pillar.tone.text}`}>{pillar.action} →</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 border-t border-line pt-8">
+      <div class="flex flex-col gap-4 rounded-lg border border-line bg-white/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-center">
+        <span class="rounded-full bg-mint px-3 py-1 text-xs font-black text-accent-strong">学习社群</span>
+        <p class="text-center text-muted">{communityStrip.text}</p>
+        <a class="text-center text-sm font-black text-accent hover:text-accent-strong" href={communityStrip.link.href}>{communityStrip.link.label} →</a>
+      </div>
+    </div>
   </section>
 
-  <section class="section">
-    <div class="section-heading">
-      <h2>Latest writing</h2>
-      <a href="/writing/">View all</a>
+  <section class="border-b border-line py-16">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-5">
+      <div>
+        <p class="mb-2 text-sm font-bold text-accent">Latest</p>
+        <h2 class="text-3xl font-black sm:text-4xl">最近更新</h2>
+      </div>
+      <a class="text-sm font-bold text-muted hover:text-accent-strong" href="/writing/">查看全部文章 →</a>
     </div>
-    <div class="post-list">
-      {posts.map((post) => (
-        <article class="post-item">
-          <time datetime={post.data.pubDate.toISOString()}>
-            {post.data.pubDate.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {updates.map((post) => (
+        <article class="rounded-lg border border-line bg-white p-5 shadow-sm">
+          <time class="text-sm text-muted" datetime={post.data.pubDate.toISOString()}>
+            {post.data.pubDate.toLocaleDateString("zh-CN", { year: "numeric", month: "short", day: "numeric" })}
           </time>
-          <h3><a href={`/writing/${post.id}/`}>{post.data.title}</a></h3>
-          <p>{post.data.description}</p>
+          <h3 class="mt-4 text-xl font-black leading-snug">
+            <a class="hover:text-accent-strong" href={`/writing/${post.id}/`}>{post.data.title}</a>
+          </h3>
+          <p class="mt-3 text-sm leading-6 text-muted">{post.data.description}</p>
         </article>
       ))}
     </div>
   </section>
-</BaseLayout>
 
+  <section class="border-b border-line py-16">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-5">
+      <div>
+        <p class="mb-2 text-sm font-bold text-accent">Path</p>
+        <h2 class="text-3xl font-black sm:text-4xl">{learningPath.title}</h2>
+        <p class="mt-3 text-muted">{learningPath.description}</p>
+      </div>
+      <a class="text-sm font-bold text-muted hover:text-accent-strong" href="/writing/">查看完整路线图 →</a>
+    </div>
+
+    <div class="overflow-hidden rounded-lg border border-line bg-white shadow-sm">
+      {rows.map((row) => (
+        <div class="grid gap-4 border-b border-line p-5 last:border-b-0 lg:grid-cols-[180px_1fr]">
+          <div class="flex items-center gap-3">
+            <span class={`grid size-11 place-items-center rounded-lg text-white ${row.tone.bg}`}>
+              <Icon name={row.icon} size={24} />
+            </span>
+            <div>
+              <h3 class="font-black">{row.title}</h3>
+              <p class="text-sm text-muted">{row.description}</p>
+            </div>
+          </div>
+          <ol class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {row.steps.map((step, index) => (
+              <li class="flex items-center gap-3">
+                <span class={`grid size-8 shrink-0 place-items-center rounded-full text-xs font-black ${row.tone.soft}`}>{index + 1}</span>
+                <span class="text-sm font-bold text-ink">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="grid gap-6 border-b border-line py-16 lg:grid-cols-2">
+    <div class="rounded-lg border border-line bg-white p-6 shadow-sm">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="mb-2 text-sm font-bold text-accent">Projects</p>
+          <h2 class="text-3xl font-black">{projects.title}</h2>
+          <p class="mt-2 text-muted">{projects.description}</p>
+        </div>
+        <a class="text-sm font-bold text-muted hover:text-accent-strong" href={projects.link.href}>{projects.link.label} →</a>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {projectCards.map((project) => (
+          <a class="rounded-lg border border-line bg-paper/60 p-4 no-underline hover:border-accent" href={project.href}>
+            <div class="flex items-start justify-between gap-4">
+              <span class={`grid size-10 place-items-center rounded-lg text-white ${project.tone.bg}`}>
+                <Icon name={project.icon} size={22} />
+              </span>
+              <span class={`rounded-full px-2.5 py-1 text-xs font-black ${project.tone.soft}`}>练习</span>
+            </div>
+            <h3 class="mt-4 font-black">{project.title}</h3>
+            <p class="mt-2 text-sm leading-6 text-muted">{project.description}</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              {project.topics.map((topic) => <span class="rounded-md bg-white px-2 py-1 text-xs font-bold text-muted">{topic}</span>)}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-line bg-white p-6 shadow-sm">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="mb-2 text-sm font-bold text-accent">Cloud</p>
+          <h2 class="text-3xl font-black">{cloud.title}</h2>
+          <p class="mt-2 text-muted">{cloud.description}</p>
+        </div>
+        <a class="text-sm font-bold text-muted hover:text-accent-strong" href={cloud.link.href}>{cloud.link.label} →</a>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {cloud.nodes.map((node) => (
+          <div class="rounded-lg border border-line bg-paper/60 p-4">
+            <span class="grid size-10 place-items-center rounded-lg bg-mint text-accent-strong">
+              <Icon name={node.icon} size={22} />
+            </span>
+            <h3 class="mt-4 font-black">{node.title}</h3>
+            <p class="mt-2 text-sm leading-6 text-muted">{node.description}</p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-5 flex flex-wrap gap-2">
+        {cloud.outcomes.map((item) => <span class="rounded-full bg-mint px-3 py-1 text-xs font-black text-accent-strong">{item}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <section id="community" class="py-16">
+    <div class="rounded-lg border border-accent/20 bg-mint p-6 sm:p-8">
+      <div class="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
+        <div>
+          <p class="mb-3 text-sm font-bold text-accent">Community</p>
+          <h2 class="text-3xl font-black sm:text-4xl">{community.title}</h2>
+          <p class="mt-4 max-w-2xl text-muted">{community.description}</p>
+          <ul class="mt-6 grid gap-3 sm:grid-cols-3">
+            {community.points.map((point) => (
+              <li class="rounded-lg bg-white/70 p-3 text-sm font-bold text-accent-strong">{point}</li>
+            ))}
+          </ul>
+          <a class="mt-7 inline-flex rounded-lg bg-accent px-6 py-3 text-sm font-bold text-white no-underline hover:bg-accent-strong" href={community.link.href}>{community.link.label} →</a>
+        </div>
+        <div class="rounded-lg border border-accent/20 bg-white/70 p-5">
+          <p class="text-sm font-black text-accent">社群入口</p>
+          <p class="mt-3 text-sm leading-6 text-muted">
+            当前先作为引流区块保留。等有真实微信群、飞书群或报名表单，再把这里替换为二维码、表单或外链。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,13 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+---
+
+<a class={`flex items-center gap-3 text-lg font-black text-ink no-underline ${className}`} href="/" aria-label="Deyun Ma home">
+  <span class="grid size-9 place-items-center rounded-lg border-2 border-accent bg-white text-base font-black text-accent shadow-sm">D</span>
+  <span>Deyun Ma</span>
+</a>
+
